@@ -1,4 +1,5 @@
-openai
+groq
 typer
 python-dotenv
 pyyaml
+rich

@@ -1,15 +1,16 @@
-from openai import OpenAI
+from groq import Groq
 from .config import Config
 
 class NovaAgent:
     def __init__(self):
         Config.validate()
-        self.client = OpenAI(api_key=Config.API_KEY)
+        # Initialize Groq client
+        self.client = Groq(api_key=Config.API_KEY)
         self.model = Config.MODEL
 
     def generate_command(self, user_input: str, os_type: str) -> str:
         """
-        Translates natural language to a system command.
+        Translates natural language to a system command using Groq (Llama 3.1).
         """
         system_prompt = (
             f"You are a professional system administrator expert in {os_type}. "
@@ -22,7 +23,8 @@ class NovaAgent:
             "4. If you cannot fulfill the request, return 'ERROR: Unable to translate'."
         )
 
-        response = self.client.chat.completions.create(
+        # Groq uses the same chat completion format as OpenAI
+        chat_completion = self.client.chat.completions.create(
             model=self.model,
             messages=[
                 {"role": "system", "content": system_prompt},
@@ -31,4 +33,4 @@ class NovaAgent:
             temperature=0
         )
 
-        return response.choices[0].message.content.strip()
+        return chat_completion.choices[0].message.content.strip()
